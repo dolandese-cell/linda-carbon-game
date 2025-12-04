@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Carbon Cycle Game</title>
+
+<style>
+
+    body { font-family: Arial; margin: 20px; }
+
+    .playerBox { border: 1px solid #333; padding: 10px; margin: 10px 0; }
+
+    .log { font-size: 0.9em; margin-left: 20px; }
+
+    button { padding: 10px 16px; font-size: 16px; }
+
+</style>
+
+</head>
+
+<body>
+
+ 
+
+<h2>Carbon Cycle Movement Game</h2>
+
+<p>Click "Roll Turn" to simulate carbon movement for 4 molecules.</p>
+
+ 
+
+<button onclick="playRound()">Roll Turn</button>
+
+<button onclick="showSummary()">Show Summary</button>
+
+ 
+
+<div id="players"></div>
+
+<div id="summary"></div>
+
+ 
+
+<script>
+
+let stations = {
+
+    "Atmosphere": rollAtmosphere,
+
+    "Ocean": rollOcean,
+
+    "Producers": rollProducers,
+
+    "Consumers: Herbivores": rollHerbivores,
+
+    "Consumers: Omnivores": rollOmnivores,
+
+    "Soil & Rock": rollSoil,
+
+    "Human Activity": rollHumans
+
+};
+
+ 
+
+let players = {
+
+    1: "Atmosphere",
+
+    2: "Atmosphere",
+
+    3: "Atmosphere",
+
+    4: "Atmosphere"
+
+};
+
+ 
+
+let logs = {1: [], 2: [], 3: [], 4: []};
+
+ 
+
+function rollAtmosphere(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r <= 3) return ["Atmosphere","Stayed in Atmosphere"];
+
+    if(r == 4) return ["Ocean","Moved to Ocean"];
+
+    return ["Producers","Taken in by Producer"];
+
+}
+
+function rollOcean(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r <= 2) return ["Ocean","Stayed in Ocean"];
+
+    if(r <= 4) return ["Atmosphere","Released to Atmosphere"];
+
+    if(r == 5) return ["Producers","Taken in by Producer"];
+
+    return ["Soil & Rock","Buried in Sediment"];
+
+}
+
+function rollHumans(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r == 1) return ["Human Activity","Material good"];
+
+    if(r == 2) return ["Soil & Rock","Trash to Soil"];
+
+    return ["Atmosphere","Burned → CO₂"];
+
+}
+
+function rollProducers(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r <= 2){
+
+        let r2 = Math.ceil(Math.random()*6);
+
+        if(r2 == 1) return ["Consumers: Herbivores","Eaten by Herbivore"];
+
+        if(r2 == 2) return ["Consumers: Omnivores","Eaten by Omnivore"];
+
+        if(r2 <= 4) return ["Human Activity","Harvested"];
+
+        return ["Soil & Rock","Dead → Soil"];
+
+    }
+
+    return ["Atmosphere","Respired → CO₂"];
+
+}
+
+function rollHerbivores(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r <= 2) return ["Atmosphere","Respired"];
+
+    if(r == 3) return ["Consumers: Omnivores","Eaten by Omnivore"];
+
+    if(r == 4) return ["Consumers: Herbivores","Recycled inside Herbivore"];
+
+    if(r == 5) return ["Soil & Rock","Waste to Soil"];
+
+    return ["Soil & Rock","Death → Soil"];
+
+}
+
+function rollOmnivores(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r <= 2) return ["Atmosphere","Respired"];
+
+    if(r <= 4) return ["Consumers: Omnivores","Reused"];
+
+    return ["Soil & Rock","Death/Waste"];
+
+}
+
+function rollSoil(){
+
+    let r = Math.ceil(Math.random()*6);
+
+    if(r == 1) return ["Atmosphere","Decomposed → CO₂"];
+
+    if(r <= 3) return ["Soil & Rock","Stayed in Soil"];
+
+    if(r == 4) return ["Soil & Rock","Buried → Fossil Fuel"];
+
+    return ["Human Activity","Mined by Humans"];
+
+}
+
+ 
+
+function playRound(){
+
+    for(let p=1; p<=4; p++){
+
+        let station = players[p];
+
+        let result = stations[station]();
+
+        players[p] = result[0];
+
+        logs[p].push(station+" → "+result[0]+": "+result[1]);
+
+    }
+
+    displayPlayers();
+
+}
+
+ 
+
+function displayPlayers(){
+
+    let div = document.getElementById("players");
+
+    div.innerHTML = "";
+
+    for(let p=1; p<=4; p++){
+
+        let box = document.createElement("div");
+
+        box.className="playerBox";
+
+        box.innerHTML = `<b>Player ${p}</b><br>Current: ${players[p]}<br><div class="log">
+
+            ${logs[p].slice(-3).map(l=>"- "+l).join("<br>")}
+
+        </div>`;
+
+        div.appendChild(box);
+
+    }
+
+}
+
+ 
+
+function showSummary(){
+
+    let div = document.getElementById("summary");
+
+    div.innerHTML = "<h3>Summary</h3>";
+
+    for(let p=1; p<=4; p++){
+
+        div.innerHTML += `<b>Player ${p} Path:</b><br>`;
+
+        div.innerHTML += logs[p].map(l=>" - "+l).join("<br>")+"<br><br>";
+
+    }
+
+}
+
+ 
+
+displayPlayers();
+
+</script>
+
+ 
+
+</body>
+
+</html>
